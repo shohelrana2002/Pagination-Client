@@ -11,34 +11,64 @@ import { Link, useLoaderData } from "react-router-dom";
 
 const Shop = () => {
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState([]);
-  const { count } = useLoaderData();
-  console.log(count);
-  useEffect(() => {
-    fetch("http://localhost:4000/products")
-      .then((res) => res.json())
-      .then((data) => setProducts(data));
-  }, []);
+  // const [cart, setCart] = useState([]);
+  const cart = useLoaderData();
+  // pagination  step 1
+  // const { count } = useLoaderData();
+  const [count, setCount] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [currentPage, setCurrenPage] = useState(1);
+  const numberOfPages = Math.ceil(count / itemsPerPage);
+  const pages = [...Array(numberOfPages).keys()];
+  const handlePagesChange = (e) => {
+    const convertInt = parseInt(e.target.value);
+    setItemsPerPage(convertInt);
+    setCurrenPage(1);
+  };
+
+  const handlePreview = () => {
+    if (currentPage > 1) {
+      setCurrenPage(currentPage - 1);
+    }
+  };
+  const handleNext = () => {
+    if (currentPage < pages.length) {
+      setCurrenPage(currentPage + 1);
+    }
+  };
 
   useEffect(() => {
-    const storedCart = getShoppingCart();
-    const savedCart = [];
-    // step 1: get id of the addedProduct
-    for (const id in storedCart) {
-      // step 2: get product from products state by using id
-      const addedProduct = products.find((product) => product._id === id);
-      if (addedProduct) {
-        // step 3: add quantity
-        const quantity = storedCart[id];
-        addedProduct.quantity = quantity;
-        // step 4: add the added product to the saved cart
-        savedCart.push(addedProduct);
-      }
-      // console.log('added Product', addedProduct)
-    }
-    // step 5: set the cart
-    setCart(savedCart);
-  }, [products]);
+    fetch(
+      `http://localhost:4000/products?page=${currentPage}&size=${itemsPerPage}`
+    )
+      .then((res) => res.json())
+      .then((data) => setProducts(data));
+  }, [currentPage, itemsPerPage]);
+
+  useEffect(() => {
+    fetch("http://localhost:4000/products/count")
+      .then((res) => res.json())
+      .then((data) => setCount(data.count));
+  }, []);
+  // useEffect(() => {
+  //   const storedCart = getShoppingCart();
+  //   const savedCart = [];
+  //   // step 1: get id of the addedProduct
+  //   for (const id in storedCart) {
+  //     // step 2: get product from products state by using id
+  //     const addedProduct = products.find((product) => product._id === id);
+  //     if (addedProduct) {
+  //       // step 3: add quantity
+  //       const quantity = storedCart[id];
+  //       addedProduct.quantity = quantity;
+  //       // step 4: add the added product to the saved cart
+  //       savedCart.push(addedProduct);
+  //     }
+  //     // console.log('added Product', addedProduct)
+  //   }
+  //   // step 5: set the cart
+  //   setCart(savedCart);
+  // }, [products]);
 
   const handleAddToCart = (product) => {
     // cart.push(product); '
@@ -82,6 +112,29 @@ const Shop = () => {
             <button className="btn-proceed">Review Order</button>
           </Link>
         </Cart>
+      </div>
+      <div className="btn-page">
+        <p>Current Page:{currentPage}</p>
+        <button onClick={handlePreview}>Preview</button>
+        {pages.map((page) => (
+          <button
+            onClick={() => setCurrenPage(page + 1)}
+            className={currentPage === page + 1 ? "btnColor" : ""}
+            key={page}
+          >
+            {page + 1}
+          </button>
+        ))}
+        <select defaultValue={itemsPerPage} onChange={handlePagesChange}>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="35">35</option>
+          <option value="40">40</option>
+          <option value="50">50</option>
+        </select>
+        <button onClick={handleNext}>Next</button>
       </div>
     </div>
   );

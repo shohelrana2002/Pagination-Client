@@ -19,7 +19,8 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: <Shop></Shop>,
-        loader: () => fetch("http://localhost:4000/products/count"),
+        loader: cartProductsLoader,
+        // loader: () => fetch("http://localhost:4000/products/count"),
       },
       {
         path: "orders",

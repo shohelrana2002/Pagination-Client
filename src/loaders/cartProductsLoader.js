@@ -1,11 +1,21 @@
+import { json } from "react-router-dom";
 import { getShoppingCart } from "../utilities/fakedb";
 
 const cartProductsLoader = async () => {
-  const loadedProducts = await fetch("http://localhost:4000/products");
+  const storedCart = getShoppingCart();
+  const storeCardIds = Object.keys(storedCart);
+  console.log({ storeCardIds });
+
+  const loadedProducts = await fetch("http://localhost:4000/productByIds", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(storeCardIds),
+  });
   const products = await loadedProducts.json();
 
   // if cart data is in database, you have to use async await
-  const storedCart = getShoppingCart();
 
   const savedCart = [];
 
